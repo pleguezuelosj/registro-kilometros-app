@@ -48,48 +48,49 @@
 ## Backend (Express + PostgreSQL)
 
 ### Autenticación
-- [ ] Configurar autenticación de usuarios
-- [ ] Endpoints de login/registro
-- [ ] Gestión de sesiones
+- [x] Configurar autenticación de usuarios (OAuth)
+- [x] Endpoints de login/registro (tRPC)
+- [x] Gestión de sesiones
 
 ### API de Trabajadores
-- [ ] POST /api/workers - Crear trabajador
-- [ ] GET /api/workers/:id - Obtener datos del trabajador
-- [ ] PUT /api/workers/:id - Actualizar datos del trabajador
+- [x] GET /trpc/workers.list - Listar trabajadores
+- [x] GET /trpc/workers.getById - Obtener datos del trabajador
+- [ ] POST /trpc/workers.create - Crear trabajador
+- [ ] PUT /trpc/workers.update - Actualizar datos del trabajador
 
 ### API de Vehículos
-- [ ] POST /api/vehicles - Crear vehículo
-- [ ] GET /api/vehicles/:id - Obtener datos del vehículo
-- [ ] PUT /api/vehicles/:id - Actualizar datos del vehículo
-- [ ] GET /api/vehicles/worker/:workerId - Obtener vehículos de un trabajador
+- [ ] POST /trpc/vehicles.create - Crear vehículo
+- [x] GET /trpc/vehicles.getById - Obtener datos del vehículo
+- [ ] PUT /trpc/vehicles.update - Actualizar datos del vehículo
+- [x] GET /trpc/vehicles.listByWorker - Obtener vehículos de un trabajador
 
 ### API de Viajes
-- [ ] POST /api/trips - Crear viaje
-- [ ] GET /api/trips - Listar viajes (con filtros)
-- [ ] GET /api/trips/:id - Obtener detalles de un viaje
-- [ ] PUT /api/trips/:id - Actualizar estado de viaje (validar/rechazar)
-- [ ] GET /api/trips/worker/:workerId - Obtener viajes de un trabajador
+- [ ] POST /trpc/trips.create - Crear viaje
+- [x] GET /trpc/trips.listAll - Listar viajes
+- [x] GET /trpc/trips.getById - Obtener detalles de un viaje
+- [x] PUT /trpc/trips.updateStatus - Actualizar estado de viaje
+- [x] GET /trpc/trips.listByWorker - Obtener viajes de un trabajador
 
 ### Base de Datos
-- [ ] Crear tabla de Trabajadores
-- [ ] Crear tabla de Vehículos
-- [ ] Crear tabla de Viajes
-- [ ] Crear relaciones entre tablas
-- [ ] Migrations y seeds
+- [x] Crear tabla de Trabajadores
+- [x] Crear tabla de Vehículos
+- [x] Crear tabla de Viajes
+- [x] Crear relaciones entre tablas
+- [x] Migrations y seeds
 
 ## Panel Web de Supervisión
 
 ### Autenticación
-- [ ] Login de supervisor/administrador
-- [ ] Gestión de sesiones
+- [x] Login de supervisor/administrador
+- [x] Gestión de sesiones
 
 ### Dashboard
-- [ ] Vista general de trabajadores y vehículos
-- [ ] Resumen de viajes registrados (hoy, semana, mes)
-- [ ] Indicadores clave (total km, viajes pendientes, etc.)
+- [x] Vista general de trabajadores y vehículos
+- [x] Resumen de viajes registrados
+- [x] Indicadores clave (total km, viajes pendientes, etc.)
 
 ### Gestión de Trabajadores
-- [ ] Listar todos los trabajadores
+- [x] Listar todos los trabajadores
 - [ ] Ver detalles de un trabajador
 - [ ] Crear nuevo trabajador
 - [ ] Editar datos del trabajador
@@ -103,10 +104,10 @@
 - [ ] Editar datos del vehículo
 
 ### Validación de Viajes
-- [ ] Listar viajes pendientes de validación
+- [x] Listar viajes pendientes de validación
 - [ ] Ver detalles de un viaje
-- [ ] Validar/Aprobar viaje
-- [ ] Rechazar viaje con comentario
+- [x] Validar/Aprobar viaje
+- [x] Rechazar viaje
 - [ ] Filtrar viajes por estado, fecha, trabajador
 
 ### Reportes
