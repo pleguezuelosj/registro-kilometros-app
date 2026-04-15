@@ -2,10 +2,15 @@ import "dotenv/config";
 import express from "express";
 import { createServer } from "http";
 import net from "net";
+import path from "path";
+import { fileURLToPath } from "url";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise((resolve) => {
@@ -54,6 +59,9 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
+  // Servir archivos estáticos de la web
+  app.use(express.static(path.join(__dirname, "../../public")));
+
   registerOAuthRoutes(app);
 
   app.get("/api/health", (_req, res) => {
@@ -67,6 +75,11 @@ async function startServer() {
       createContext,
     }),
   );
+
+  // SPA fallback - servir index.html para todas las rutas no reconocidas
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(__dirname, "../../public/index.html"));
+  });
 
   const preferredPort = parseInt(process.env.PORT || "3000");
   const port = await findAvailablePort(preferredPort);

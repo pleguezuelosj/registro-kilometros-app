@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro de Kilómetros - Panel de Supervisión</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    #root {
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    // Estado de la aplicación
+    let isLoggedIn = localStorage.getItem('user') ? true : false;
+    let activeTab = 'pending';
+    let trips = [
+      {
+        id: '1',
+        fecha: '2026-04-15',
+        origen: 'Oficina',
+        destino: 'Cliente A',
+        kmInicial: 1000,
+        kmFinal: 1050,
+        estado: 'pendiente',
+        trabajador: 'Juan García'
+      },
+      {
+        id: '2',
+        fecha: '2026-04-15',
+        origen: 'Cliente A',
+        destino: 'Cliente B',
+        kmInicial: 1050,
+        kmFinal: 1120,
+        estado: 'validado',
+        trabajador: 'Juan García'
+      },
+      {
+        id: '3',
+        fecha: '2026-04-14',
+        origen: 'Oficina',
+        destino: 'Almacén',
+        kmInicial: 950,
+        kmFinal: 1000,
+        estado: 'pendiente',
+        trabajador: 'María López'
+      }
+    ];
+
+    function handleLogin() {
+      localStorage.setItem('user', JSON.stringify({ name: 'Supervisor', id: '1' }));
+      isLoggedIn = true;
+      render();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem('user');
+      isLoggedIn = false;
+      render();
+    }
+
+    function handleApprove(id) {
+      trips = trips.map(t => t.id === id ? { ...t, estado: 'validado' } : t);
+      render();
+    }
+
+    function handleReject(id) {
+      trips = trips.map(t => t.id === id ? { ...t, estado: 'rechazado' } : t);
+      render();
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      render();
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      
+      if (!isLoggedIn) {
+        root.innerHTML = `
+          <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4">
+            <div class="w-full max-w-md">
+              <div class="bg-white rounded-2xl shadow-xl p-8">
+                <div class="text-center mb-8">
+                  <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-full mb-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <h1 class="text-3xl font-bold text-gray-900">Registro de Kilómetros</h1>
+                  <p class="text-gray-600 mt-2">Panel de Supervisión</p>
+                </div>
+                <div class="space-y-6">
+                  <p class="text-gray-600 text-center">
+                    Inicia sesión como supervisor para validar y gestionar los registros de viajes.
+                  </p>
+                  <button onclick="handleLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                    Iniciar Sesión
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const pendingTrips = trips.filter(t => t.estado === 'pendiente');
+      const validatedTrips = trips.filter(t => t.estado === 'validado');
+      const totalKm = trips.reduce((sum, t) => sum + (t.kmFinal - t.kmInicial), 0);
+
+      let tableContent = '';
+      if (activeTab === 'pending') {
+        if (pendingTrips.length === 0) {
+          tableContent = '<p class="text-gray-500">No hay viajes pendientes</p>';
+        } else {
+          tableContent = `
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                  <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Trabajador</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ruta</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Km</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  ${pendingTrips.map(trip => `
+                    <tr>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${trip.trabajador}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${new Date(trip.fecha).toLocaleDateString('es-ES')}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${trip.origen} → ${trip.destino}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${trip.kmFinal - trip.kmInicial} km</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+                        <button onclick="handleApprove('${trip.id}')" class="text-green-600 hover:text-green-900 font-semibold">Validar</button>
+                        <button onclick="handleReject('${trip.id}')" class="text-red-600 hover:text-red-900 font-semibold">Rechazar</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      } else {
+        tableContent = `
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Trabajador</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Ruta</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Km</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                ${trips.map(trip => {
+                  let estadoBadge = '';
+                  if (trip.estado === 'validado') {
+                    estadoBadge = '<span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">Validado</span>';
+                  } else if (trip.estado === 'rechazado') {
+                    estadoBadge = '<span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-semibold">Rechazado</span>';
+                  } else {
+                    estadoBadge = '<span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-semibold">Pendiente</span>';
+                  }
+                  return `
+                    <tr>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${trip.trabajador}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${new Date(trip.fecha).toLocaleDateString('es-ES')}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${trip.origen} → ${trip.destino}</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${trip.kmFinal - trip.kmInicial} km</td>
+                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">${estadoBadge}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        <div class="min-h-screen bg-gray-50">
+          <header class="bg-white shadow">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+              <div>
+                <h1 class="text-3xl font-bold text-gray-900">Panel de Supervisión</h1>
+                <p class="text-gray-600 mt-1">Bienvenido, Supervisor</p>
+              </div>
+              <button onclick="handleLogout()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+                Cerrar Sesión
+              </button>
+            </div>
+          </header>
+
+          <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                  <div class="flex-shrink-0">
+                    <svg class="h-6 w-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div class="ml-5 w-0 flex-1">
+                    <dl>
+                      <dt class="text-sm font-medium text-gray-500">Viajes Pendientes</dt>
+                      <dd class="text-lg font-medium text-gray-900">${pendingTrips.length}</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                  <div class="flex-shrink-0">
+                    <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div class="ml-5 w-0 flex-1">
+                    <dl>
+                      <dt class="text-sm font-medium text-gray-500">Viajes Validados</dt>
+                      <dd class="text-lg font-medium text-gray-900">${validatedTrips.length}</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                  <div class="flex-shrink-0">
+                    <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
+                  <div class="ml-5 w-0 flex-1">
+                    <dl>
+                      <dt class="text-sm font-medium text-gray-500">Total Kilómetros</dt>
+                      <dd class="text-lg font-medium text-gray-900">${totalKm} km</dd>
+                    </dl>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow">
+              <div class="border-b border-gray-200">
+                <nav class="flex space-x-8 px-6">
+                  <button onclick="setTab('pending')" class="py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'pending' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}">
+                    Viajes Pendientes
+                  </button>
+                  <button onclick="setTab('all')" class="py-4 px-1 border-b-2 font-medium text-sm ${activeTab === 'all' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}">
+                    Todos los Viajes
+                  </button>
+                </nav>
+              </div>
+
+              <div class="p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">${activeTab === 'pending' ? 'Viajes Pendientes de Validación' : 'Todos los Viajes'}</h3>
+                ${tableContent}
+              </div>
+            </div>
+          </main>
+        </div>
+      `;
+    }
+
+    // Inicializar
+    render();
+  </script>
+</body>
+</html>

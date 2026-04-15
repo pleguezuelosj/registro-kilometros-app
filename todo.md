@@ -48,28 +48,38 @@
 ## Backend (Express + PostgreSQL)
 
 ### Autenticación
-- [x] Configurar autenticación de usuarios (OAuth)
-- [x] Endpoints de login/registro (tRPC)
-- [x] Gestión de sesiones
+- [ ] Sistema de login con usuario/contraseña (no OAuth)
+- [ ] Hash seguro de contraseñas (bcrypt)
+- [ ] Tokens JWT para sesiones
+- [ ] Endpoint de login
+- [ ] Endpoint de cambio de contraseña
+- [ ] Endpoint de recuperación de contraseña
 
 ### API de Trabajadores
 - [x] GET /trpc/workers.list - Listar trabajadores
 - [x] GET /trpc/workers.getById - Obtener datos del trabajador
-- [ ] POST /trpc/workers.create - Crear trabajador
+- [ ] POST /trpc/workers.create - Crear trabajador (super-admin)
 - [ ] PUT /trpc/workers.update - Actualizar datos del trabajador
+- [ ] DELETE /trpc/workers.delete - Eliminar trabajador
+- [ ] GET /trpc/workers.me - Obtener datos del trabajador logueado
 
 ### API de Vehículos
-- [ ] POST /trpc/vehicles.create - Crear vehículo
+- [ ] POST /trpc/vehicles.create - Crear vehículo (super-admin)
 - [x] GET /trpc/vehicles.getById - Obtener datos del vehículo
 - [ ] PUT /trpc/vehicles.update - Actualizar datos del vehículo
+- [ ] DELETE /trpc/vehicles.delete - Eliminar vehículo
 - [x] GET /trpc/vehicles.listByWorker - Obtener vehículos de un trabajador
+- [ ] GET /trpc/vehicles.list - Listar todos los vehículos
+- [ ] POST /trpc/vehicles.assignToWorker - Asignar vehículo a trabajador
 
 ### API de Viajes
-- [ ] POST /trpc/trips.create - Crear viaje
+- [ ] POST /trpc/trips.create - Crear viaje (desde app móvil)
 - [x] GET /trpc/trips.listAll - Listar viajes
 - [x] GET /trpc/trips.getById - Obtener detalles de un viaje
 - [x] PUT /trpc/trips.updateStatus - Actualizar estado de viaje
 - [x] GET /trpc/trips.listByWorker - Obtener viajes de un trabajador
+- [ ] GET /trpc/trips.listByVehicle - Obtener viajes de un vehículo
+- [ ] GET /trpc/trips.listByDateRange - Obtener viajes por rango de fechas
 
 ### Base de Datos
 - [x] Crear tabla de Trabajadores
@@ -92,16 +102,18 @@
 ### Gestión de Trabajadores
 - [x] Listar todos los trabajadores
 - [ ] Ver detalles de un trabajador
-- [ ] Crear nuevo trabajador
-- [ ] Editar datos del trabajador
-- [ ] Eliminar trabajador
+- [ ] Crear nuevo trabajador (super-admin)
+- [ ] Editar datos del trabajador (super-admin)
+- [ ] Eliminar trabajador (super-admin)
+- [ ] Asignar vehículos a trabajador
 
 ### Gestión de Vehículos
 - [ ] Listar todos los vehículos
 - [ ] Ver detalles de un vehículo
-- [ ] Crear nuevo vehículo
-- [ ] Asignar vehículo a trabajador
-- [ ] Editar datos del vehículo
+- [ ] Crear nuevo vehículo (super-admin)
+- [ ] Asignar vehículo a trabajador (super-admin)
+- [ ] Editar datos del vehículo (super-admin)
+- [ ] Eliminar vehículo (super-admin)
 
 ### Validación de Viajes
 - [x] Listar viajes pendientes de validación
@@ -113,13 +125,18 @@
 ### Reportes
 - [ ] Reporte de viajes por trabajador
 - [ ] Reporte de uso de vehículos
-- [ ] Exportar datos a CSV/Excel
+- [ ] Reporte por fechas (rango personalizado)
+- [ ] Exportar a PDF
+- [ ] Exportar a Excel
 - [ ] Gráficos de kilómetros por período
 
 ## Integración y Despliegue
 
 ### Sincronización
-- [ ] Sincronizar datos de AsyncStorage con backend
+- [ ] App móvil: Login con usuario/contraseña
+- [ ] App móvil: Sincronizar viajes con backend
+- [ ] App móvil: Descargar vehículos asignados
+- [ ] App móvil: Cambio de contraseña
 - [ ] Manejar conflictos de sincronización
 - [ ] Offline-first: permitir uso sin conexión
 

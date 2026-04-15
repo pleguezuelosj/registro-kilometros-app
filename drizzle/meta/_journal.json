@@ -15,6 +15,13 @@
       "when": 1775598066021,
       "tag": "0001_nosy_mimic",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1776281756349,
+      "tag": "0002_friendly_junta",
+      "breakpoints": true
     }
   ]
 }
