@@ -158,5 +158,12 @@
 
 ## Bugs y Mejoras
 
-(Se actualizará según se descubran problemas durante el desarrollo)
+### Bugs Reportados
+- [x] BUG: Pantalla de detalle de viaje no abre al hacer clic en el historial (ARREGLADO)
+- [ ] BUG: Los datos se borran al salir de la app (en progreso - sincronización con backend)
+
+### Mejoras Pendientes
+- [ ] Sincronización de datos app móvil ↔ backend
+- [ ] Persistencia de sesión en backend
+- [ ] Notificaciones de validación de viajes
 

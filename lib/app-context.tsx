@@ -67,8 +67,11 @@ interface AppContextType {
   deleteTrip: (tripId: string) => Promise<void>;
   loadState: () => Promise<void>;
   resetState: () => Promise<void>;
-  login: (token: string) => Promise<void>;
+  login: (token: string, workerId: string) => Promise<void>;
   logout: () => Promise<void>;
+  syncWithBackend: () => Promise<void>;
+  isLoggedIn: boolean;
+  currentWorkerId: string | null;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -126,8 +129,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const loadAuthToken = async () => {
     try {
       const token = await AsyncStorage.getItem('authToken');
-      if (token) {
+      const workerId = await AsyncStorage.getItem('currentWorkerId');
+      if (token && workerId) {
         setAuth({ isLoggedIn: true, authToken: token });
+        // Aquí se podría sincronizar con el backend
       }
     } catch (error) {
       console.error('Error loading auth token:', error);
@@ -155,14 +160,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'DELETE_TRIP', payload: tripId });
   };
 
-  const login = async (token: string) => {
+  const login = async (token: string, workerId: string) => {
     setAuth({ isLoggedIn: true, authToken: token });
     await AsyncStorage.setItem('authToken', token);
+    await AsyncStorage.setItem('currentWorkerId', workerId);
   };
 
   const logout = async () => {
     setAuth({ isLoggedIn: false, authToken: null });
     await AsyncStorage.removeItem('authToken');
+    await AsyncStorage.removeItem('currentWorkerId');
     dispatch({ type: 'RESET' });
   };
 
@@ -170,6 +177,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'RESET' });
     await AsyncStorage.removeItem('appState');
   };
+
+  const syncWithBackend = async () => {
+    // Esta función sincronizará los datos con el backend
+    // Se implementará cuando integremos con las APIs tRPC
+    console.log('Sincronizando con backend...');
+  };
+
+  const [currentWorkerId, setCurrentWorkerId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const loadWorkerId = async () => {
+      const workerId = await AsyncStorage.getItem('currentWorkerId');
+      setCurrentWorkerId(workerId);
+    };
+    loadWorkerId();
+  }, []);
 
   const value: AppContextType = {
     state,
@@ -184,6 +207,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     resetState,
     login,
     logout,
+    syncWithBackend,
+    isLoggedIn: auth.isLoggedIn,
+    currentWorkerId,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

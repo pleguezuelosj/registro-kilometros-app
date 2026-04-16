@@ -43,7 +43,8 @@ export default function OnboardingScreen() {
     try {
       // TODO: Conectar con backend para autenticación real
       // Por ahora, permitir acceso directo con cualquier credencial
-      await login('demo-token-' + Date.now());
+      const demoWorkerId = 'worker-' + Date.now();
+      await login('demo-token-' + Date.now(), demoWorkerId);
       setStep('splash');
     } catch (error) {
       Alert.alert('Error', 'No se pudo iniciar sesión');

@@ -1,7 +1,7 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, Text, View, TextInput, Pressable, Alert } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useAppContext } from '@/lib/app-context';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { Trip } from '@/types';
 
