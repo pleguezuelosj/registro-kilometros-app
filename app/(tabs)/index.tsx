@@ -6,21 +6,21 @@ import { useEffect } from 'react';
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { state } = useAppContext();
+  const { state, isLoggedIn } = useAppContext();
   const { worker, vehicle, trips } = state;
 
   useEffect(() => {
-    // Redirigir a onboarding si no hay trabajador registrado
-    if (!worker && router) {
-      // Usar setTimeout para evitar navegación durante el montaje
+    // Redirigir a onboarding si no esta logueado
+    if (!isLoggedIn && router) {
+      // Usar setTimeout para evitar navegacion durante el montaje
       const timer = setTimeout(() => {
         router.replace('/onboarding');
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [worker]);
+  }, [isLoggedIn, router]);
 
-  if (!worker || !vehicle) {
+  if (!isLoggedIn || !worker || !vehicle) {
     return (
       <ScreenContainer className="flex-1 justify-center items-center">
         <Text className="text-foreground">Cargando...</Text>

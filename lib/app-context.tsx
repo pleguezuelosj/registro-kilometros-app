@@ -132,7 +132,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const workerId = await AsyncStorage.getItem('currentWorkerId');
       if (token && workerId) {
         setAuth({ isLoggedIn: true, authToken: token });
-        // Aquí se podría sincronizar con el backend
+        setCurrentWorkerId(workerId);
+        // Cargar el estado guardado (worker, vehicle, trips)
+        await loadState();
       }
     } catch (error) {
       console.error('Error loading auth token:', error);
@@ -168,8 +170,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async () => {
     setAuth({ isLoggedIn: false, authToken: null });
+    setCurrentWorkerId(null);
     await AsyncStorage.removeItem('authToken');
     await AsyncStorage.removeItem('currentWorkerId');
+    await AsyncStorage.removeItem('appState');
     dispatch({ type: 'RESET' });
   };
 
@@ -185,13 +189,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const [currentWorkerId, setCurrentWorkerId] = React.useState<string | null>(null);
+  const [isHydrated, setIsHydrated] = React.useState(false);
 
   React.useEffect(() => {
-    const loadWorkerId = async () => {
-      const workerId = await AsyncStorage.getItem('currentWorkerId');
-      setCurrentWorkerId(workerId);
+    const hydrate = async () => {
+      await loadAuthToken();
+      setIsHydrated(true);
     };
-    loadWorkerId();
+    hydrate();
   }, []);
 
   const value: AppContextType = {
@@ -208,9 +213,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     login,
     logout,
     syncWithBackend,
-    isLoggedIn: auth.isLoggedIn,
+    isLoggedIn: auth.isLoggedIn && isHydrated,
     currentWorkerId,
   };
+
+  // Si aún no está hidratado, mostrar pantalla de carga
+  if (!isHydrated) {
+    return (
+      <AppContext.Provider value={value}>
+        {children}
+      </AppContext.Provider>
+    );
+  }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

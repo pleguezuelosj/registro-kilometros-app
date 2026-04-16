@@ -1,6 +1,6 @@
 import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ScreenContainer } from '@/components/screen-container';
 import { useAppContext } from '@/lib/app-context';
 import { Worker, Vehicle } from '@/types';
@@ -10,8 +10,15 @@ type OnboardingStep = 'login' | 'splash' | 'worker' | 'vehicle';
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const { setWorker, setVehicle, login } = useAppContext();
+  const { setWorker, setVehicle, login, isLoggedIn, state } = useAppContext();
   const [step, setStep] = useState<OnboardingStep>('login');
+
+  // Si ya esta logueado y tiene datos, ir directamente a Home
+  useEffect(() => {
+    if (isLoggedIn && state.worker && state.vehicle) {
+      router.replace('/(tabs)');
+    }
+  }, [isLoggedIn, state.worker, state.vehicle]);
 
   // Login form state
   const [loginData, setLoginData] = useState({
@@ -41,13 +48,16 @@ export default function OnboardingScreen() {
     }
 
     try {
-      // TODO: Conectar con backend para autenticación real
+      // TODO: Conectar con backend para autenticacion real
       // Por ahora, permitir acceso directo con cualquier credencial
       const demoWorkerId = 'worker-' + Date.now();
       await login('demo-token-' + Date.now(), demoWorkerId);
-      setStep('splash');
+      // No avanzar a splash, esperar a que se carguen los datos
+      // Si hay datos guardados, el useEffect de arriba redirigira a Home
+      // Si no hay datos, mostrar formulario de worker
+      setStep('worker');
     } catch (error) {
-      Alert.alert('Error', 'No se pudo iniciar sesión');
+      Alert.alert('Error', 'No se pudo iniciar sesion');
       console.error(error);
     }
   };
