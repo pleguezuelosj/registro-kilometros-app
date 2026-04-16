@@ -7,6 +7,8 @@ type Action =
   | { type: 'SET_VEHICLE'; payload: Vehicle }
   | { type: 'ADD_TRIP'; payload: Trip }
   | { type: 'SET_TRIPS'; payload: Trip[] }
+  | { type: 'UPDATE_TRIP'; payload: Trip }
+  | { type: 'DELETE_TRIP'; payload: string }
   | { type: 'SET_ONBOARDED'; payload: boolean }
   | { type: 'LOAD_STATE'; payload: AppState }
   | { type: 'RESET' };
@@ -18,6 +20,11 @@ const initialState: AppState = {
   isOnboarded: false,
 };
 
+interface AuthState {
+  isLoggedIn: boolean;
+  authToken: string | null;
+}
+
 function appReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'SET_WORKER':
@@ -28,6 +35,16 @@ function appReducer(state: AppState, action: Action): AppState {
       return { ...state, trips: [action.payload, ...state.trips] };
     case 'SET_TRIPS':
       return { ...state, trips: action.payload };
+    case 'UPDATE_TRIP':
+      return {
+        ...state,
+        trips: state.trips.map(t => t.id === action.payload.id ? action.payload : t),
+      };
+    case 'DELETE_TRIP':
+      return {
+        ...state,
+        trips: state.trips.filter(t => t.id !== action.payload),
+      };
     case 'SET_ONBOARDED':
       return { ...state, isOnboarded: action.payload };
     case 'LOAD_STATE':
@@ -42,21 +59,31 @@ function appReducer(state: AppState, action: Action): AppState {
 interface AppContextType {
   state: AppState;
   dispatch: React.Dispatch<Action>;
+  auth: AuthState;
   setWorker: (worker: Worker) => Promise<void>;
   setVehicle: (vehicle: Vehicle) => Promise<void>;
   addTrip: (trip: Trip) => Promise<void>;
+  updateTrip: (trip: Trip) => Promise<void>;
+  deleteTrip: (tripId: string) => Promise<void>;
   loadState: () => Promise<void>;
   resetState: () => Promise<void>;
+  login: (token: string) => Promise<void>;
+  logout: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
+  const [auth, setAuth] = React.useState<AuthState>({
+    isLoggedIn: false,
+    authToken: null,
+  });
 
   // Cargar estado desde AsyncStorage al montar
   useEffect(() => {
     loadState();
+    loadAuthToken();
   }, []);
 
   // Guardar estado en AsyncStorage cuando cambie
@@ -96,6 +123,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const loadAuthToken = async () => {
+    try {
+      const token = await AsyncStorage.getItem('authToken');
+      if (token) {
+        setAuth({ isLoggedIn: true, authToken: token });
+      }
+    } catch (error) {
+      console.error('Error loading auth token:', error);
+    }
+  };
+
   const setWorker = async (worker: Worker) => {
     dispatch({ type: 'SET_WORKER', payload: worker });
     dispatch({ type: 'SET_ONBOARDED', payload: true });
@@ -109,6 +147,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'ADD_TRIP', payload: trip });
   };
 
+  const updateTrip = async (trip: Trip) => {
+    dispatch({ type: 'UPDATE_TRIP', payload: trip });
+  };
+
+  const deleteTrip = async (tripId: string) => {
+    dispatch({ type: 'DELETE_TRIP', payload: tripId });
+  };
+
+  const login = async (token: string) => {
+    setAuth({ isLoggedIn: true, authToken: token });
+    await AsyncStorage.setItem('authToken', token);
+  };
+
+  const logout = async () => {
+    setAuth({ isLoggedIn: false, authToken: null });
+    await AsyncStorage.removeItem('authToken');
+    dispatch({ type: 'RESET' });
+  };
+
   const resetState = async () => {
     dispatch({ type: 'RESET' });
     await AsyncStorage.removeItem('appState');
@@ -117,11 +174,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const value: AppContextType = {
     state,
     dispatch,
+    auth,
     setWorker,
     setVehicle,
     addTrip,
+    updateTrip,
+    deleteTrip,
     loadState,
     resetState,
+    login,
+    logout,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

@@ -4,6 +4,7 @@
 
 ### Onboarding y Configuración Inicial
 - [x] Pantalla de Splash/Onboarding
+- [x] Pantalla de Login con usuario/contraseña
 - [x] Pantalla de Registro de Trabajador (nombre, email, teléfono)
 - [x] Pantalla de Configuración de Vehículo (marca, modelo, matrícula, km iniciales)
 - [x] Validación de formularios en onboarding
@@ -23,13 +24,17 @@
 - [x] Campos: Fecha, km iniciales, km finales, origen, destino, notas
 - [x] Guardar viaje en AsyncStorage
 - [x] Confirmación visual al guardar
+- [x] Pantalla de detalle de viaje (trip-detail.tsx)
+- [x] Editar viajes existentes
+- [x] Eliminar viajes
 
 ### Historial de Viajes
 - [x] Pantalla de Historial (lista de viajes)
 - [x] Mostrar viajes ordenados por fecha (más recientes primero)
 - [x] Información resumida: Fecha, Origen → Destino, Kilómetros, Estado
-- [ ] Detalle de viaje (pantalla opcional)
+- [x] Detalle de viaje (pantalla trip-detail.tsx)
 - [x] Indicador de estado (pendiente/validado)
+- [x] Navegación a detalles desde el historial
 
 ### Perfil/Configuración
 - [x] Pantalla de Perfil con datos del trabajador

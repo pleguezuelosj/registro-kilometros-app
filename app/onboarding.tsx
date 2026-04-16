@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TouchableOpacity, TextInput, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScreenContainer } from '@/components/screen-container';
@@ -6,12 +6,18 @@ import { useAppContext } from '@/lib/app-context';
 import { Worker, Vehicle } from '@/types';
 import { generateUUID } from '@/lib/uuid-generator';
 
-type OnboardingStep = 'splash' | 'worker' | 'vehicle';
+type OnboardingStep = 'login' | 'splash' | 'worker' | 'vehicle';
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const { setWorker, setVehicle } = useAppContext();
-  const [step, setStep] = useState<OnboardingStep>('splash');
+  const { setWorker, setVehicle, login } = useAppContext();
+  const [step, setStep] = useState<OnboardingStep>('login');
+
+  // Login form state
+  const [loginData, setLoginData] = useState({
+    username: '',
+    password: '',
+  });
 
   // Worker form state
   const [workerData, setWorkerData] = useState({
@@ -27,6 +33,23 @@ export default function OnboardingScreen() {
     matricula: '',
     kmIniciales: '',
   });
+
+  const handleLogin = async () => {
+    if (!loginData.username.trim() || !loginData.password.trim()) {
+      Alert.alert('Error', 'Por favor completa todos los campos');
+      return;
+    }
+
+    try {
+      // TODO: Conectar con backend para autenticación real
+      // Por ahora, permitir acceso directo con cualquier credencial
+      await login('demo-token-' + Date.now());
+      setStep('splash');
+    } catch (error) {
+      Alert.alert('Error', 'No se pudo iniciar sesión');
+      console.error(error);
+    }
+  };
 
   const handleWorkerNext = () => {
     if (!workerData.nombre.trim() || !workerData.email.trim() || !workerData.telefono.trim()) {
@@ -94,6 +117,58 @@ export default function OnboardingScreen() {
       console.error(error);
     }
   };
+
+  if (step === 'login') {
+    return (
+      <ScreenContainer className="flex-1 justify-center items-center p-6 bg-background">
+        <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+          <View className="gap-6">
+            <View className="items-center gap-2 mb-4">
+              <Text className="text-5xl font-bold text-primary">🔐</Text>
+              <Text className="text-3xl font-bold text-foreground text-center">Iniciar Sesión</Text>
+              <Text className="text-base text-muted text-center">Accede con tu usuario</Text>
+            </View>
+
+            <View className="gap-4">
+              <View className="gap-2">
+                <Text className="text-sm font-semibold text-foreground">Usuario</Text>
+                <TextInput
+                  placeholder="Tu usuario"
+                  value={loginData.username}
+                  onChangeText={(text) => setLoginData({ ...loginData, username: text })}
+                  className="border border-border rounded-lg p-4 text-foreground bg-surface"
+                  placeholderTextColor="#687076"
+                />
+              </View>
+
+              <View className="gap-2">
+                <Text className="text-sm font-semibold text-foreground">Contraseña</Text>
+                <TextInput
+                  placeholder="Tu contraseña"
+                  value={loginData.password}
+                  onChangeText={(text) => setLoginData({ ...loginData, password: text })}
+                  secureTextEntry
+                  className="border border-border rounded-lg p-4 text-foreground bg-surface"
+                  placeholderTextColor="#687076"
+                />
+              </View>
+            </View>
+
+            <View className="gap-3 mt-6">
+              <TouchableOpacity
+                onPress={handleLogin}
+                className="bg-primary px-8 py-4 rounded-full active:opacity-80"
+              >
+                <Text className="text-background font-semibold text-center text-lg">
+                  Iniciar Sesión
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </ScrollView>
+      </ScreenContainer>
+    );
+  }
 
   if (step === 'splash') {
     return (

@@ -1,8 +1,10 @@
-import { ScrollView, Text, View, FlatList, TouchableOpacity } from 'react-native';
+import { ScrollView, Text, View, FlatList, TouchableOpacity, Pressable } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useAppContext } from '@/lib/app-context';
+import { useRouter } from 'expo-router';
 
 export default function HistoryScreen() {
+  const router = useRouter();
   const { state } = useAppContext();
   const { trips } = state;
 
@@ -62,50 +64,55 @@ export default function HistoryScreen() {
             data={sortedTrips}
             keyExtractor={(item) => item.id}
             renderItem={({ item: trip }) => (
-              <View className="bg-surface rounded-xl p-4 border border-border mb-3">
-                <View className="flex-row justify-between items-start mb-3">
-                  <View className="flex-1">
-                    <Text className="text-sm font-semibold text-foreground">
-                      {trip.origen} → {trip.destino}
-                    </Text>
-                    <Text className="text-xs text-muted mt-1">
-                      {new Date(trip.fecha).toLocaleDateString('es-ES', {
-                        weekday: 'long',
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric',
-                      })}
-                    </Text>
+              <Pressable
+                onPress={() => router.push(`/trip-detail?tripId=${trip.id}`)}
+                className="bg-surface rounded-xl p-4 border border-border mb-3 active:opacity-70"
+              >
+                <View>
+                  <View className="flex-row justify-between items-start mb-3">
+                    <View className="flex-1">
+                      <Text className="text-sm font-semibold text-foreground">
+                        {trip.origen} → {trip.destino}
+                      </Text>
+                      <Text className="text-xs text-muted mt-1">
+                        {new Date(trip.fecha).toLocaleDateString('es-ES', {
+                          weekday: 'long',
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric',
+                        })}
+                      </Text>
+                    </View>
+                    <View className={`${getStatusColor(trip.estado)} px-3 py-1 rounded-full`}>
+                      <Text className={`text-xs font-semibold ${getStatusTextColor(trip.estado)}`}>
+                        {getStatusLabel(trip.estado)}
+                      </Text>
+                    </View>
                   </View>
-                  <View className={`${getStatusColor(trip.estado)} px-3 py-1 rounded-full`}>
-                    <Text className={`text-xs font-semibold ${getStatusTextColor(trip.estado)}`}>
-                      {getStatusLabel(trip.estado)}
-                    </Text>
-                  </View>
-                </View>
 
-                <View className="flex-row justify-between items-center">
-                  <View className="flex-1">
-                    <Text className="text-xs text-muted mb-1">Kilómetros</Text>
-                    <Text className="text-lg font-bold text-primary">
-                      {(trip.kmFinal - trip.kmInicial).toFixed(1)} km
-                    </Text>
+                  <View className="flex-row justify-between items-center">
+                    <View className="flex-1">
+                      <Text className="text-xs text-muted mb-1">Kilómetros</Text>
+                      <Text className="text-lg font-bold text-primary">
+                        {(trip.kmFinal - trip.kmInicial).toFixed(1)} km
+                      </Text>
+                    </View>
+                    <View className="flex-1 items-end">
+                      <Text className="text-xs text-muted mb-1">Detalles</Text>
+                      <Text className="text-xs text-foreground font-semibold">
+                        {trip.kmInicial.toFixed(0)} - {trip.kmFinal.toFixed(0)}
+                      </Text>
+                    </View>
                   </View>
-                  <View className="flex-1 items-end">
-                    <Text className="text-xs text-muted mb-1">Detalles</Text>
-                    <Text className="text-xs text-foreground font-semibold">
-                      {trip.kmInicial.toFixed(0)} - {trip.kmFinal.toFixed(0)}
-                    </Text>
-                  </View>
-                </View>
 
-                {trip.notas && (
-                  <View className="mt-3 pt-3 border-t border-border">
-                    <Text className="text-xs text-muted mb-1">Notas</Text>
-                    <Text className="text-xs text-foreground">{trip.notas}</Text>
-                  </View>
-                )}
-              </View>
+                  {trip.notas && (
+                    <View className="mt-3 pt-3 border-t border-border">
+                      <Text className="text-xs text-muted mb-1">Notas</Text>
+                      <Text className="text-xs text-foreground">{trip.notas}</Text>
+                    </View>
+                  )}
+                </View>
+              </Pressable>
             )}
             scrollEnabled={false}
           />
