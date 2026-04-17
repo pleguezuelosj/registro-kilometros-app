@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, TextInput, Pressable, Alert } from 'react-native';
+import { ScrollView, Text, View, TextInput, TouchableOpacity, Alert } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useAppContext } from '@/lib/app-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -112,9 +112,9 @@ export default function TripDetailScreen() {
           {/* Header */}
           <View className="flex-row justify-between items-center mb-4">
             <Text className="text-2xl font-bold text-foreground">Detalles del Viaje</Text>
-            <Pressable onPress={() => router.back()} className="p-2">
+            <TouchableOpacity onPress={() => router.back()} activeOpacity={0.7}>
               <Text className="text-blue-600 font-semibold">Atrás</Text>
-            </Pressable>
+            </TouchableOpacity>
           </View>
 
           {/* Estado */}
@@ -197,18 +197,20 @@ export default function TripDetailScreen() {
 
               {/* Botones de edición */}
               <View className="flex-row gap-3 mt-4">
-                <Pressable
+                <TouchableOpacity
                   onPress={() => setIsEditing(false)}
+                  activeOpacity={0.7}
                   className="flex-1 bg-gray-300 rounded-lg p-3"
                 >
                   <Text className="text-center font-semibold text-gray-800">Cancelar</Text>
-                </Pressable>
-                <Pressable
+                </TouchableOpacity>
+                <TouchableOpacity
                   onPress={handleSave}
+                  activeOpacity={0.7}
                   className="flex-1 bg-blue-600 rounded-lg p-3"
                 >
                   <Text className="text-center font-semibold text-white">Guardar</Text>
-                </Pressable>
+                </TouchableOpacity>
               </View>
             </View>
           ) : (
@@ -237,18 +239,20 @@ export default function TripDetailScreen() {
 
               {/* Botones de acción */}
               <View className="flex-row gap-3 mt-4">
-                <Pressable
+                <TouchableOpacity
                   onPress={() => setIsEditing(true)}
+                  activeOpacity={0.7}
                   className="flex-1 bg-blue-600 rounded-lg p-3"
                 >
                   <Text className="text-center font-semibold text-white">Editar</Text>
-                </Pressable>
-                <Pressable
+                </TouchableOpacity>
+                <TouchableOpacity
                   onPress={handleDelete}
+                  activeOpacity={0.7}
                   className="flex-1 bg-red-600 rounded-lg p-3"
                 >
                   <Text className="text-center font-semibold text-white">Eliminar</Text>
-                </Pressable>
+                </TouchableOpacity>
               </View>
             </View>
           )}

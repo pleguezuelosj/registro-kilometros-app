@@ -159,7 +159,8 @@
 ## Bugs y Mejoras
 
 ### Bugs Reportados
-- [x] BUG: Pantalla de detalle de viaje no abre al hacer clic en el historial (ARREGLADO)
+- [x] BUG: Pantalla de detalle de viaje no abre al hacer clic en el historial (ARREGLADO - v1.0.8: Pressable className issue)
+- [x] BUG: Pressable con className no dispara onPress (ARREGLADO - Cambiar a TouchableOpacity en history.tsx y trip-detail.tsx)
 - [ ] BUG: Los datos se borran al salir de la app (en progreso - sincronización con backend)
 
 ### Mejoras Pendientes

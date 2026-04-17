@@ -1,4 +1,4 @@
-import { ScrollView, Text, View, FlatList, TouchableOpacity, Pressable } from 'react-native';
+import { ScrollView, Text, View, FlatList, TouchableOpacity } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useAppContext } from '@/lib/app-context';
 import { useRouter } from 'expo-router';
@@ -64,10 +64,11 @@ export default function HistoryScreen() {
             data={sortedTrips}
             keyExtractor={(item) => item.id}
             renderItem={({ item: trip }) => (
-              <Pressable
+              <TouchableOpacity
                 onPress={() => router.push(`/trip-detail?tripId=${trip.id}`)}
-                className="bg-surface rounded-xl p-4 border border-border mb-3 active:opacity-70"
+                activeOpacity={0.7}
               >
+              <View className="bg-surface rounded-xl p-4 border border-border mb-3">
                 <View>
                   <View className="flex-row justify-between items-start mb-3">
                     <View className="flex-1">
@@ -112,7 +113,8 @@ export default function HistoryScreen() {
                     </View>
                   )}
                 </View>
-              </Pressable>
+              </View>
+              </TouchableOpacity>
             )}
             scrollEnabled={false}
           />
