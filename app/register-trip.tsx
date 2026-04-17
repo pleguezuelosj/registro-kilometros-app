@@ -60,6 +60,7 @@ export default function RegisterTripScreen() {
         notas: tripData.notas || undefined,
         estado: 'pendiente',
         fechaRegistro: new Date(),
+        sincronizado: false, // Marcar como pendiente de sincronizar
       };
 
       await addTrip(trip);

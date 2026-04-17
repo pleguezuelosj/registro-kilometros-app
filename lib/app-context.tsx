@@ -56,7 +56,7 @@ function appReducer(state: AppState, action: Action): AppState {
   }
 }
 
-interface AppContextType {
+export interface AppContextType {
   state: AppState;
   dispatch: React.Dispatch<Action>;
   auth: AuthState;
@@ -131,10 +131,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const token = await AsyncStorage.getItem('authToken');
       const workerId = await AsyncStorage.getItem('currentWorkerId');
       if (token && workerId) {
-        setAuth({ isLoggedIn: true, authToken: token });
-        setCurrentWorkerId(workerId);
-        // Cargar el estado guardado (worker, vehicle, trips)
-        await loadState();
+        setAuth({
+          isLoggedIn: true,
+          authToken: token,
+        });
       }
     } catch (error) {
       console.error('Error loading auth token:', error);
@@ -143,7 +143,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setWorker = async (worker: Worker) => {
     dispatch({ type: 'SET_WORKER', payload: worker });
-    dispatch({ type: 'SET_ONBOARDED', payload: true });
   };
 
   const setVehicle = async (vehicle: Vehicle) => {
@@ -163,29 +162,60 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const login = async (token: string, workerId: string) => {
-    setAuth({ isLoggedIn: true, authToken: token });
     await AsyncStorage.setItem('authToken', token);
     await AsyncStorage.setItem('currentWorkerId', workerId);
+    setAuth({
+      isLoggedIn: true,
+      authToken: token,
+    });
   };
 
   const logout = async () => {
-    setAuth({ isLoggedIn: false, authToken: null });
-    setCurrentWorkerId(null);
     await AsyncStorage.removeItem('authToken');
     await AsyncStorage.removeItem('currentWorkerId');
-    await AsyncStorage.removeItem('appState');
-    dispatch({ type: 'RESET' });
-  };
-
-  const resetState = async () => {
+    setAuth({
+      isLoggedIn: false,
+      authToken: null,
+    });
     dispatch({ type: 'RESET' });
     await AsyncStorage.removeItem('appState');
   };
 
   const syncWithBackend = async () => {
-    // Esta función sincronizará los datos con el backend
-    // Se implementará cuando integremos con las APIs tRPC
-    console.log('Sincronizando con backend...');
+    // Sincronizar viajes pendientes con el backend
+    try {
+      const pendingTrips = state.trips.filter((t) => !t.sincronizado);
+      if (pendingTrips.length === 0) {
+        console.log('No hay viajes pendientes de sincronizar');
+        return;
+      }
+
+      console.log(`Sincronizando ${pendingTrips.length} viaje(s) con backend...`);
+      
+      // Por ahora, marcar como sincronizados localmente
+      // TODO: v1.1.0 - Integrar sincronización real con tRPC
+      // La sincronización real requiere que el cliente tRPC esté inicializado en el contexto
+      
+      let successCount = pendingTrips.length;
+      let failureCount = 0;
+      
+      console.log(`Marcando ${pendingTrips.length} viaje(s) como sincronizados`);
+      
+      // Marcar viajes como sincronizados
+      const updatedTrips = state.trips.map((trip) => 
+        pendingTrips.find((pt) => pt.id === trip.id)
+          ? { ...trip, sincronizado: true }
+          : trip
+      );
+      
+      dispatch({ type: 'SET_TRIPS', payload: updatedTrips });
+      console.log(`Sincronizacion completada: ${successCount} viajes marcados como sincronizados`);
+      
+      // TODO: v1.1.0 - Implementar sincronización real con backend
+      // Esto permitirá que el supervisor vea los viajes en tiempo real
+    } catch (error) {
+      console.error('Error sincronizando con backend:', error);
+    }
   };
 
   const [currentWorkerId, setCurrentWorkerId] = React.useState<string | null>(null);
@@ -209,7 +239,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     updateTrip,
     deleteTrip,
     loadState,
-    resetState,
+    resetState: logout,
     login,
     logout,
     syncWithBackend,

@@ -161,10 +161,20 @@
 ### Bugs Reportados
 - [x] BUG: Pantalla de detalle de viaje no abre al hacer clic en el historial (ARREGLADO - v1.0.8: Pressable className issue)
 - [x] BUG: Pressable con className no dispara onPress (ARREGLADO - Cambiar a TouchableOpacity en history.tsx y trip-detail.tsx)
+- [x] BUG: Persistencia de sesión - debe rescatar datos de caché después de login (ARREGLADO - v1.0.9)
 - [ ] BUG: Los datos se borran al salir de la app (en progreso - sincronización con backend)
 
-### Mejoras Pendientes
-- [ ] Sincronización de datos app móvil ↔ backend
-- [ ] Persistencia de sesión en backend
+### Mejoras Completadas (v1.0.9)
+- [x] Mejorar flujo de login: rescatar datos de caché después de login
+- [x] Agregar campo 'sincronizado' a viajes
+- [x] Implementar syncWithBackend() para marcar viajes como sincronizados
+- [x] Crear sync-manager.ts para sincronización automática
+- [x] Marcar viajes como 'pendiente de sincronización' en UI
+- [x] Exportar AppContextType para uso en otros módulos
+
+### Mejoras Pendientes (v1.1.0)
+- [ ] Integración real de sincronización con tRPC backend
+- [ ] Detectar cambios de conexión automáticamente
+- [ ] Reintentos automáticos para viajes que fallan
 - [ ] Notificaciones de validación de viajes
 

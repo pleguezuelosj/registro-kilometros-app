@@ -33,6 +33,7 @@ export interface Trip {
   notas?: string;
   estado: 'pendiente' | 'validado' | 'rechazado';
   fechaRegistro: Date;
+  sincronizado?: boolean; // true si se ha sincronizado con backend, false si está pendiente
 }
 
 export interface AppState {

@@ -16,9 +16,13 @@ export default function OnboardingScreen() {
   // Si ya esta logueado y tiene datos, ir directamente a Home
   useEffect(() => {
     if (isLoggedIn && state.worker && state.vehicle) {
-      router.replace('/(tabs)');
+      // Esperar un poco para que la navegacion sea fluida
+      const timer = setTimeout(() => {
+        router.replace('/(tabs)');
+      }, 100);
+      return () => clearTimeout(timer);
     }
-  }, [isLoggedIn, state.worker, state.vehicle]);
+  }, [isLoggedIn, state.worker, state.vehicle, router]);
 
   // Login form state
   const [loginData, setLoginData] = useState({
@@ -52,8 +56,11 @@ export default function OnboardingScreen() {
       // Por ahora, permitir acceso directo con cualquier credencial
       const demoWorkerId = 'worker-' + Date.now();
       await login('demo-token-' + Date.now(), demoWorkerId);
-      // No avanzar a splash, esperar a que se carguen los datos
-      // Si hay datos guardados, el useEffect de arriba redirigira a Home
+      
+      // Esperar a que se carguen los datos de la cache
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // El useEffect de arriba verificara si hay datos y redirigira a Home
       // Si no hay datos, mostrar formulario de worker
       setStep('worker');
     } catch (error) {

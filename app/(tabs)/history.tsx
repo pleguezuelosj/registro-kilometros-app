@@ -106,6 +106,12 @@ export default function HistoryScreen() {
                     </View>
                   </View>
 
+                  {trip.sincronizado === false && (
+                    <View className="mt-3 pt-3 border-t border-border">
+                      <Text className="text-xs text-warning font-semibold">⚠ Pendiente de sincronizar</Text>
+                    </View>
+                  )}
+
                   {trip.notas && (
                     <View className="mt-3 pt-3 border-t border-border">
                       <Text className="text-xs text-muted mb-1">Notas</Text>
