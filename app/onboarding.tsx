@@ -1,8 +1,9 @@
-import { View, Text, TextInput, TouchableOpacity, ScrollView, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
+import { Alert, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { ScreenContainer } from '@/components/screen-container';
 import { useAppContext } from '@/lib/app-context';
+import { useBackendAuth } from '@/hooks/use-backend-auth';
 import { Worker, Vehicle } from '@/types';
 import { generateUUID } from '@/lib/uuid-generator';
 
@@ -10,7 +11,8 @@ type OnboardingStep = 'login' | 'splash' | 'worker' | 'vehicle';
 
 export default function OnboardingScreen() {
   const router = useRouter();
-  const { setWorker, setVehicle, login, isLoggedIn, state } = useAppContext();
+  const { setWorker, setVehicle, isLoggedIn, state } = useAppContext();
+  const { login: backendLogin, loading: authLoading, error: authError } = useBackendAuth();
   const [step, setStep] = useState<OnboardingStep>('login');
 
   // Si ya esta logueado y tiene datos, ir directamente a Home
@@ -52,10 +54,15 @@ export default function OnboardingScreen() {
     }
 
     try {
-      // TODO: Conectar con backend para autenticacion real
-      // Por ahora, permitir acceso directo con cualquier credencial
-      const demoWorkerId = 'worker-' + Date.now();
-      await login('demo-token-' + Date.now(), demoWorkerId);
+      // Usar autenticacion real con backend
+      const result = await backendLogin(loginData.username, loginData.password);
+      
+      if (!result.success) {
+        Alert.alert('Error', result.error || 'No se pudo iniciar sesion');
+        return;
+      }
+      
+      console.log('[Onboarding] Login exitoso:', result.user);
       
       // Esperar a que se carguen los datos de la cache
       await new Promise(resolve => setTimeout(resolve, 500));
