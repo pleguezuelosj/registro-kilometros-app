@@ -171,14 +171,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    // Opcion A: Preservar viajes y datos del trabajador/vehiculo
+    // Solo borrar token de sesion
     await AsyncStorage.removeItem('authToken');
     await AsyncStorage.removeItem('currentWorkerId');
     setAuth({
       isLoggedIn: false,
       authToken: null,
     });
-    dispatch({ type: 'RESET' });
-    await AsyncStorage.removeItem('appState');
+    // NO hacer dispatch({ type: 'RESET' }) - preservar viajes y datos
+    // NO hacer removeItem('appState') - preservar todo en cache
+    console.log('[Logout] Sesion cerrada. Viajes y datos preservados en cache.');
   };
 
   const syncWithBackend = async () => {

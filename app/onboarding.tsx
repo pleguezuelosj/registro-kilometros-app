@@ -60,9 +60,15 @@ export default function OnboardingScreen() {
       // Esperar a que se carguen los datos de la cache
       await new Promise(resolve => setTimeout(resolve, 500));
       
-      // El useEffect de arriba verificara si hay datos y redirigira a Home
+      // Si hay datos en cache (trabajador + vehiculo), ir directo a Home
       // Si no hay datos, mostrar formulario de worker
-      setStep('worker');
+      if (state.worker && state.vehicle) {
+        // Ya hay datos en cache, ir a Home
+        router.replace('/(tabs)');
+      } else {
+        // No hay datos, mostrar formulario de worker
+        setStep('worker');
+      }
     } catch (error) {
       Alert.alert('Error', 'No se pudo iniciar sesion');
       console.error(error);
