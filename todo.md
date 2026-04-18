@@ -49,11 +49,18 @@
 - [x] Marcar viajes como 'pendiente de sincronización' en UI
 - [x] Exportar AppContextType para uso en otros módulos
 
-## v1.2.0 - Autenticación Real y Sincronización Backend (EN PROGRESO)
+## v1.2.0 - Autenticación Real con Backend
 - [x] Crear hook useBackendAuth para autenticación real
 - [x] Integrar auth.login de tRPC en onboarding.tsx
 - [x] Guardar token JWT en SecureStore
 - [x] Mejorar syncWithBackend para persistencia
+## v1.2.1 - Mejoras de Persistencia Local
+- [x] Mejorar syncWithBackend con mejor logging
+- [x] Agregar persistencia de cambios en AsyncStorage
+- [x] Simular sincronización con delay realista
+- [x] Preparar arquitectura para v1.3.0
+
+## Tareas Pendientes (v1.3.0)
 - [ ] Integración real de sincronización con tRPC backend (trips.create)
 - [ ] Detectar cambios de conexión automáticamente
 - [ ] Reintentos automáticos para viajes que fallan
