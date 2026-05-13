@@ -59,15 +59,13 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
-  // Servir archivos estáticos de la web
-  app.use(express.static(path.join(__dirname, "../../public")));
-
   registerOAuthRoutes(app);
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, timestamp: Date.now() });
   });
 
+  // API routes MUST be before static files and SPA fallback
   app.use(
     "/api/trpc",
     createExpressMiddleware({
@@ -76,10 +74,8 @@ async function startServer() {
     }),
   );
 
-  // SPA fallback - servir index.html para todas las rutas no reconocidas
-  app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../../public/index.html"));
-  });
+  // Backend API only - no static files
+  // Static web is served separately by registro-kilometros-web service
 
   const preferredPort = parseInt(process.env.PORT || "3000");
   const port = await findAvailablePort(preferredPort);

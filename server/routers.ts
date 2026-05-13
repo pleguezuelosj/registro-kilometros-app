@@ -24,6 +24,12 @@ export const appRouter = router({
         const result = await authService.loginUser(input.username, input.password);
         return result;
       }),
+    createUser: publicProcedure
+      .input(z.object({ username: z.string(), password: z.string(), name: z.string(), email: z.string(), role: z.enum(["user", "admin", "supervisor"]).optional() }))
+      .mutation(async ({ input }) => {
+        const result = await authService.createUser(input.username, input.password, input.name, input.email, input.role || "user");
+        return result;
+      }),
     changePassword: protectedProcedure
       .input(z.object({ oldPassword: z.string(), newPassword: z.string() }))
       .mutation(async ({ input, ctx }) => {
